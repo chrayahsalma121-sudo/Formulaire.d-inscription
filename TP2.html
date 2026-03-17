@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulaire d'inscription</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #18181f;
+      --surface2: #21212c;
+      --border: #2e2e3d;
+      --accent: #f0c040;
+      --accent2: #e07b3f;
+      --text: #e8e8f0;
+      --muted: #7a7a99;
+      --error: #e05050;
+      --success: #50c878;
+      --radius: 10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px 80px;
+      background-image: radial-gradient(ellipse at 80% 10%, #2a1f0d33 0%, transparent 60%),
+                        radial-gradient(ellipse at 10% 80%, #0d1a2a33 0%, transparent 60%);
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .page-header {
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #111;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      background: var(--surface);
+      position: relative;
+      transition: border-color .25s;
+    }
+
+    fieldset:focus-within {
+      border-color: #3e3e5a;
+    }
+
+    legend {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      fieldset { padding: 20px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label span.req {
+      color: var(--accent);
+      margin-left: 3px;
+    }
+
+    input, select, textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #44445a;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240,192,64,.1);
+    }
+
+    input:invalid:not(:placeholder-shown) {
+      border-color: var(--error);
+    }
+
+    input:valid:not(:placeholder-shown) {
+      border-color: var(--success);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Custom validity message */
+    input:invalid:not(:placeholder-shown) ~ .hint {
+      color: var(--error);
+    }
+
+    /* Radio & checkbox groups */
+    .radio-group, .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .radio-label, .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text);
+    }
+
+    .radio-label input, .check-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* File input */
+    .file-wrap {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .file-wrap:hover { border-color: var(--accent); }
+
+    .file-wrap input[type="file"] {
+      opacity: 0;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .file-wrap label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-wrap label span.icon { font-size: 28px; }
+
+    #file-name {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    /* CGU */
+    .cgu-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.5;
+    }
+
+    .cgu-label input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .cgu-label a { color: var(--accent); text-decoration: none; }
+    .cgu-label a:hover { text-decoration: underline; }
+
+    /* Submit */
+    .submit-wrap {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    button[type="reset"] {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+
+    button[type="reset"]:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    button[type="submit"] {
+      background: var(--accent);
+      border: none;
+      color: #111;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      padding: 14px 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+
+    button[type="submit"]:hover { background: #f5d060; }
+    button[type="submit"]:active { transform: scale(.98); }
+
+    /* Success toast */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--success);
+      color: #111;
+      font-weight: 700;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      z-index: 999;
+      animation: slideUp .3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    select option { background: var(--surface2); }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Formulaire d'inscription</h1>
+    </div>
+  </div>
+
+  <form id="reg-form" novalidate>
+
+    <!-- Informations personnelles -->
+    <fieldset>
+      <legend>Informations personnelles</legend>
+      <div class="grid-2" style="margin-top:20px;">
+
+        <div class="field">
+          <label for="nom">Nom <span class="req">*</span></label>
+          <input type="text" id="nom" name="nom" placeholder="Dupont"
+                 required minlength="2" autocomplete="family-name"/>
+        </div>
+
+        <div class="field">
+          <label for="prenom">Prénom <span class="req">*</span></label>
+          <input type="text" id="prenom" name="prenom" placeholder="Jean"
+                 required minlength="2" autocomplete="given-name"/>
+        </div>
+
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="jean@exemple.fr"
+                 required autocomplete="email"/>
+          <span class="hint">Format : adresse@domaine.fr</span>
+        </div>
+
+        <div class="field">
+          <label for="telephone">Téléphone <span class="req">*</span></label>
+          <input type="tel" id="telephone" name="telephone" placeholder="06 12 34 56 78"
+                 required pattern="^(?:(?:\+|00)33|0)\s*[1-9](?:[\s.-]*\d{2}){4}$"
+                 autocomplete="tel"/>
+          <span class="hint">Format français : 06 12 34 56 78</span>
+        </div>
+
+        <div class="field">
+          <label for="ddn">Date de naissance <span class="req">*</span></label>
+          <input type="date" id="ddn" name="ddn" required autocomplete="bday"/>
+          <span class="hint" id="age-hint">Âge minimum : 18 ans</span>
+        </div>
+
+      </div>
+    </fieldset>
+
+    <!-- Genre -->
+    <fieldset>
+      <legend>Genre</legend>
+      <div class="radio-group" style="margin-top:16px;">
+        <label class="radio-label">
+          <input type="radio" name="genre" value="homme" required/> Homme
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="genre" value="femme"/> Femme
+        </label>
+
+      </div>
+    </fieldset>
+
+    <!-- Localisation -->
+    <fieldset>
+      <legend>Localisation</legend>
+      <div style="margin-top:20px;" class="field">
+        <label for="pays">Pays <span class="req">*</span></label>
+        <select id="pays" name="pays" required autocomplete="country">
+          <option value="" disabled selected>Sélectionnez un pays</option>
+          <option value="FR">France</option>
+          <option value="MA">Maroc</option>
+          <option value="BE">Belgique</option>
+          <option value="CH">Suisse</option>
+          <option value="CA">Canada</option>
+          <option value="DZ">Algérie</option>
+          <option value="TN">Tunisie</option>
+          <option value="SN">Sénégal</option>
+          <option value="CI">Côte d'Ivoire</option>
+          <option value="DE">Allemagne</option>
+          <option value="ES">Espagne</option>
+          <option value="IT">Italie</option>
+          <option value="GB">Royaume-Uni</option>
+          <option value="US">États-Unis</option>
+          <option value="other">Autre</option>
+        </select>
+
+        <!-- Datalist pour saisie libre -->
+        <div style="margin-top:12px;" class="field">
+          <label for="ville">Ville <span class="req">*</span></label>
+          <input type="text" id="ville" name="ville" list="villes-list"
+                 placeholder="Paris, Casablanca…" required autocomplete="address-level2"/>
+          <datalist id="villes-list">
+            <option value="Paris"/>
+            <option value="Lyon"/>
+            <option value="Marseille"/>
+            <option value="Casablanca"/>
+            <option value="Rabat"/>
+            <option value="Bruxelles"/>
+            <option value="Genève"/>
+            <option value="Montréal"/>
+          </datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Sécurité -->
+    <fieldset>
+      <legend>Sécurité</legend>
+      <div class="grid-2" style="margin-top:20px;">
+
+        <div class="field">
+          <label for="password">Mot de passe <span class="req">*</span></label>
+          <input type="password" id="password" name="password"
+                 required
+                 pattern="^(?=.*[A-Z])(?=.*\d).{8,}$"
+                 autocomplete="new-password"
+                 placeholder="••••••••"/>
+          <span class="hint">Min. 8 caractères, 1 majuscule, 1 chiffre</span>
+        </div>
+
+        <div class="field">
+          <label for="password2">Confirmer le mot de passe <span class="req">*</span></label>
+          <input type="password" id="password2" name="password2"
+                 required autocomplete="new-password"
+                 placeholder="••••••••"/>
+          <span class="hint" id="pw-match-hint">&nbsp;</span>
+        </div>
+
+      </div>
+    </fieldset>
+
+    <!-- Centres d'intérêt -->
+    <fieldset>
+      <legend>Centres d'intérêt</legend>
+      <div class="check-group" style="margin-top:16px;">
+        <label class="check-label"><input type="checkbox" name="interests" value="tech"/> Technologie</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="sport"/> Sport</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="art"/> Art & Design</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="musique"/> Musique</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="voyage"/> Voyage</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="cuisine"/> Cuisine</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="lecture"/> Lecture</label>
+        <label class="check-label"><input type="checkbox" name="interests" value="cinema"/> Cinéma</label>
+      </div>
+    </fieldset>
+
+    <!-- Biographie -->
+    <fieldset>
+      <legend>Biographie</legend>
+      <div class="field" style="margin-top:20px;">
+        <label for="bio">À propos de vous</label>
+        <textarea id="bio" name="bio" maxlength="500"
+                  placeholder="Parlez-nous de vous en quelques mots…"
+                  oninput="document.getElementById('bio-count').textContent = this.value.length + '/500'"></textarea>
+        <span class="char-count" id="bio-count">0/500</span>
+      </div>
+    </fieldset>
+
+    <!-- Photo de profil -->
+    <fieldset>
+      <legend>Photo de profil</legend>
+      <div class="file-wrap" style="margin-top:20px;" onclick="document.getElementById('avatar').click()">
+        <input type="file" id="avatar" name="avatar" accept="image/*"
+               onchange="document.getElementById('file-name').textContent = this.files[0]?.name || ''"/>
+        <label for="avatar">
+          <span class="icon">🖼️</span>
+          Cliquez pour choisir une photo
+          <span style="font-size:11px;">(JPEG, PNG, WEBP)</span>
+          <span id="file-name"></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- CGU + Submit -->
+    <fieldset>
+      <legend>Finalisation</legend>
+      <div style="margin-top:20px;">
+        <label class="cgu-label">
+          <input type="checkbox" id="cgu" name="cgu" required/>
+          J'accepte les <a href="#">Conditions Générales d'Utilisation</a> et la
+          <a href="#">Politique de confidentialité</a>. <span class="req">*</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="submit-wrap">
+      <button type="reset">Réinitialiser</button>
+      <button type="submit">Créer mon compte →</button>
+    </div>
+
+  </form>
+</div>
+
+<div id="toast">✓ Inscription réussie !</div>
+
+<script>
+  const form = document.getElementById('reg-form');
+  const pw = document.getElementById('password');
+  const pw2 = document.getElementById('password2');
+  const hint = document.getElementById('pw-match-hint');
+  const ddn = document.getElementById('ddn');
+  const ageHint = document.getElementById('age-hint');
+
+  // Max date for 18+
+  const maxDate = new Date();
+  maxDate.setFullYear(maxDate.getFullYear() - 18);
+  ddn.max = maxDate.toISOString().split('T')[0];
+
+  // Live password match
+  pw2.addEventListener('input', checkPw);
+  pw.addEventListener('input', checkPw);
+
+  function checkPw() {
+    if (!pw2.value) { hint.textContent = '\u00a0'; hint.style.color = ''; return; }
+    if (pw.value === pw2.value) {
+      hint.textContent = '✓ Les mots de passe correspondent';
+      hint.style.color = 'var(--success)';
+      pw2.setCustomValidity('');
+    } else {
+      hint.textContent = '✗ Les mots de passe ne correspondent pas';
+      hint.style.color = 'var(--error)';
+      pw2.setCustomValidity('Les mots de passe ne correspondent pas.');
+    }
+  }
+
+  // Age validation
+  ddn.addEventListener('change', () => {
+    const birth = new Date(ddn.value);
+    const now = new Date();
+    const age = Math.floor((now - birth) / (365.25 * 24 * 3600 * 1000));
+    if (age < 18) {
+      ddn.setCustomValidity('Vous devez avoir au moins 18 ans.');
+      ageHint.textContent = '✗ Âge minimum requis : 18 ans';
+      ageHint.style.color = 'var(--error)';
+    } else {
+      ddn.setCustomValidity('');
+      ageHint.textContent = `✓ Âge vérifié : ${age} ans`;
+      ageHint.style.color = 'var(--success)';
+    }
+  });
+
+  // Submit
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      // Trigger native HTML5 messages
+      const firstInvalid = form.querySelector(':invalid');
+      if (firstInvalid) firstInvalid.reportValidity();
+      return;
+    }
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 4000);
+  });
+</script>
+</body>
+</html>
